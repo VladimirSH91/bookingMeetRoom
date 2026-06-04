@@ -18,7 +18,7 @@ class Slot(Base):
     day: Mapped[date] = mapped_column(Date, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
-    is_booked: Mapped[bool] = mapped_column(Boolean, 
+    is_active: Mapped[bool] = mapped_column(Boolean, 
                                             nullable=False, 
                                             default=False)
     __table_args__= (

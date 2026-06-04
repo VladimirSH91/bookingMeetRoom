@@ -1,6 +1,6 @@
 import uuid
-from datetime import time, date
-from sqlalchemy import Time, Boolean, ForeignKey, Date, UniqueConstraint, Index
+from datetime import date
+from sqlalchemy import ForeignKey, Date, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 

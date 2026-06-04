@@ -7,7 +7,7 @@ from db import Base
 
 
 class Room(Base):
-    __tablename__ = 'Rooms'
+    __tablename__ = 'rooms'
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), 
                                           primary_key=True,  
