@@ -1,7 +1,7 @@
 import uuid
 import enum
 from sqlalchemy import Enum
-from sqlalchemy import String
+from sqlalchemy import String, Boolean
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 
@@ -20,8 +20,13 @@ class User(Base):
                                           primary_key=True,  
                                           default=uuid.uuid4,
                                           nullable=False)
-    name: Mapped[str] = mapped_column(String(255), 
+    username: Mapped[str] = mapped_column(String(255), 
                                       nullable=False)
+    hashed_password: Mapped[str] = mapped_column(String(255), 
+                                                 nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, 
+                                            default=True, 
+                                            nullable=False)
     role: Mapped[UserRole] = mapped_column(Enum(UserRole),
                                            nullable=False, 
                                            default=UserRole.EMPLOYEE)

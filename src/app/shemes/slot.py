@@ -1,0 +1,28 @@
+from typing import Optional
+from datetime import date, time
+from uuid import UUID
+from pydantic import BaseModel, Field
+
+
+class SlotBase(BaseModel):
+    room_id: UUID
+    day: date
+    start_time: time
+    end_time: time
+    is_active: bool
+
+
+class SlotCreate(SlotBase):
+    pass
+
+
+class SlotUpdate(SlotBase):
+    room_id: Optional[UUID] = Field(None)
+    day: Optional[date] = Field(None)
+    start_time: Optional[time] = Field(None)
+    end_time: Optional[time] = Field(None)
+    is_active: Optional[bool] = Field(None)
+    
+
+class SlotResponce(SlotBase):
+    id: UUID
