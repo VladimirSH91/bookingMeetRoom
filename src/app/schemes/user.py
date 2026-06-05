@@ -7,7 +7,9 @@ from models.user import UserRole
 
 
 class UserBase(BaseModel):
-    name: str
+    username: str
+    #hashed_password: str
+    #is_attive: bool
     role: UserRole
 
 

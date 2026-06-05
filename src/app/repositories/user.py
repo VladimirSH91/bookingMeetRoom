@@ -7,4 +7,9 @@ from .base import BaseRepository
 class UserRepository(BaseRepository):
     def __init__(self, db_session: AsyncSession):
         super().__init__(db_session=db_session, model=User)
-        
+    
+    async def get_by_username(self, username: str):
+        return await self.db_session.execute(
+            select(User).where(User.username == username)
+        ).scalars().first()
+    

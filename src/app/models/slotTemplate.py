@@ -8,13 +8,13 @@ from db import Base
 
 
 class SlotTemplate(Base):
-    __tablename__ = 'slot_templates'
+    __tablename__ = 'slot_template'
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), 
                                           primary_key=True, 
                                           default=uuid.uuid4)
     room_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True),
-                                               ForeignKey("rooms.id"),
+                                               ForeignKey("room.id"),
                                                nullable=False)
     day: Mapped[date] = mapped_column(Date, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
@@ -29,9 +29,7 @@ class SlotTemplate(Base):
         Index("ix_slot_template_room_active", "room_id", "is_active"),
     )
 
-    slot = relationship(argument='Slot', 
-                        back_populates='SlotTemplate', 
-                        cascade="all, delete-orphan")
-    room = relationship(argument='room', 
-                        back_populates='SlotTemplate', 
-                        cascade="all, delete-orphan")
+    slots = relationship('Slot', 
+                            back_populates='slot_template', 
+                            cascade='all, delete-orphan')
+    room = relationship('Room', back_populates='slot_template')

@@ -7,7 +7,7 @@ from db import Base
 
 
 class Room(Base):
-    __tablename__ = 'rooms'
+    __tablename__ = 'room'
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), 
                                           primary_key=True,  
@@ -19,7 +19,7 @@ class Room(Base):
     slot = relationship(argument='Slot', 
                         back_populates='room', 
                         cascade='all, delete-orphan')
-    slot_template = relationship(argument='Slot', 
+    slot_template = relationship(argument='SlotTemplate', 
                         back_populates='room', 
                         cascade='all, delete-orphan')
     

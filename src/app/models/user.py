@@ -2,7 +2,7 @@ import uuid
 import enum
 from sqlalchemy import Enum
 from sqlalchemy import String, Boolean
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, ENUM as PG_ENUM
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 
 from db import Base
@@ -14,7 +14,7 @@ class UserRole(enum.Enum):
 
 
 class User(Base):
-    __tablename__ = 'users'
+    __tablename__ = 'user'
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), 
                                           primary_key=True,  
@@ -27,7 +27,9 @@ class User(Base):
     is_active: Mapped[bool] = mapped_column(Boolean, 
                                             default=True, 
                                             nullable=False)
-    role: Mapped[UserRole] = mapped_column(Enum(UserRole),
+    role: Mapped[UserRole] = mapped_column(PG_ENUM(UserRole, 
+                                                    name='userrole', 
+                                                    create_type=False),
                                            nullable=False, 
                                            default=UserRole.EMPLOYEE)
     bookings = relationship(argument='Booking', 
