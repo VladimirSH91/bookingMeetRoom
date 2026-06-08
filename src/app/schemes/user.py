@@ -8,9 +8,9 @@ from models.user import UserRole
 
 class UserBase(BaseModel):
     username: str
-    #hashed_password: str
+    password: str
     #is_attive: bool
-    role: UserRole
+    role: UserRole = UserRole.EMPLOYEE
 
 
 class UserRequest(UserBase):
@@ -24,3 +24,5 @@ class UserUpdate(BaseModel):
 
 class UserResponce(UserBase):
     id: UUID
+    hashed_password: str
+    is_active: bool

@@ -3,8 +3,8 @@ from pwdlib import PasswordHash
 
 from repositories import UserRepository
 from schemes import UserRequest
-from .sequrity import verify_password, get_password_hash
-from auth import create_access_token, verify_token
+from .sequrity import get_password_hash
+from auth import verify_token
 
 password_hash = PasswordHash.recommended()
 
@@ -12,27 +12,28 @@ class UserService:
     def __init__(self, user_repository: UserRepository):
         self.user_repository = user_repository
 
-    async def create_user(self, user_data: UserRequest, password: str):
+    async def create_user(self, user_data: UserRequest):
         user_dict = user_data.model_dump()
-        hashed = get_password_hash(password)
+        hashed = get_password_hash(user_data.password)
         user_dict["hashed_password"] = hashed
+        user_dict.pop('password')
         user = await self.user_repository.create(user_dict)
         return user
     
     async def authorization_user(self, username: str, password: str):
         user = await self.user_repository.get_by_username(username)
-        saved_hash = user.hashed_password
-        if not user or not verify_password(password, saved_hash):
+        if not user or not user.hashed_password:
             return None
-
-        if user:
-            token = create_access_token({"sub": str(user.id), "role": user.role.value})
-        
-        return (user, token)
+        return user
 
     async def get_current_user(self, token: str):
-        user = verify_token(token)
-
+        payload = verify_token(token)
+        if payload is None:
+            return None
+        username = payload.get("sub")
+        if username is None:
+            return None
+        user = await self.user_repository.get_by_username(username)
         return user
 
     async def get_user_by_id(self, user_id: UUID):
