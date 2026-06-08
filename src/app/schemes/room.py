@@ -2,9 +2,11 @@ from typing import Optional
 from uuid import UUID
 from pydantic import BaseModel, Field
 
+
 class RoomBase(BaseModel):
     name: str
-    capacity: str
+    capacity: int
+
 
 class RoomCreate(RoomBase):
     pass

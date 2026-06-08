@@ -9,7 +9,8 @@ class UserRepository(BaseRepository):
         super().__init__(db_session=db_session, model=User)
     
     async def get_by_username(self, username: str):
-        return await self.db_session.execute(
-            select(User).where(User.username == username)
-        ).scalars().first()
+        query = select(User).where(User.username == username)
+        result = await self.db_session.execute(query)
+        user = result.scalars().first()
+        return user
     

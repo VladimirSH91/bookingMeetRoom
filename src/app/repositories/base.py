@@ -29,15 +29,8 @@ class BaseRepository(ABC):
         await self.db_session.delete(data)
         await self.db_session.flush()
 
-    async def get_all(self, 
-                      limit: Optional[int] = None, 
-                      offset: Optional[int] = None):
-        
+    async def get_all(self):
         stmt = select(self.model)
-        if limit is not None:
-            stmt = stmt.limit(limit)
-        if offset is not None:
-            stmt = stmt.offset(offset)
         result = await self.db_session.execute(stmt)
         return result.scalars().all()
     

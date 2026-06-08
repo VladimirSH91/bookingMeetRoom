@@ -30,23 +30,4 @@ def verify_token(token: str) -> dict | None:
     except InvalidTokenError:
         return None
 
-def decode_token(token: str) -> Optional[dict]:
-    """
-    Декодирование JWT токена и возврат полезной нагрузки
-    
-    Args:
-        token (str): JWT токен для декодирования
-        
-    Returns:
-        Optional[dict]: Полезная нагрузка токена или None в случае ошибки
-    """
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        return payload
-    except InvalidTokenError as e:
-        print(f"Invalid token: {e}")
-        return None
-    except Exception as e:
-        print(f"Error decoding token: {e}")
-        return None
     
