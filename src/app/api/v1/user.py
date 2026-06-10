@@ -13,7 +13,6 @@ user_router = APIRouter()
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login/")
 
 
-
 @user_router.post('/users/', status_code=200)
 async def create_user(data: UserRequest, 
                       db_session: AsyncSession=Depends(get_async_session)):

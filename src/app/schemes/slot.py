@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from datetime import date, time
 from uuid import UUID
 from pydantic import BaseModel, Field
@@ -26,3 +26,12 @@ class SlotUpdate(SlotBase):
 
 class SlotResponce(SlotBase):
     id: UUID
+
+
+class SlotBulkCreate(BaseModel):
+    room_ids: List[UUID] 
+    time_intervals: List[tuple[time, time]]
+    start_date: date
+    end_date: date
+    is_active: bool = True
+    skip_existing: bool = True

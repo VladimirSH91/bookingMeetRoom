@@ -19,7 +19,4 @@ class Room(Base):
     slot = relationship(argument='Slot', 
                         back_populates='room', 
                         cascade='all, delete-orphan')
-    slot_template = relationship(argument='SlotTemplate', 
-                        back_populates='room', 
-                        cascade='all, delete-orphan')
     

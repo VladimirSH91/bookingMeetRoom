@@ -16,9 +16,6 @@ class Slot(Base):
     room_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True),
                                                ForeignKey("room.id"),
                                                nullable=False)
-    template_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), 
-                                                        ForeignKey("slot_template.id"), 
-                                                        nullable=True)
     day: Mapped[date] = mapped_column(Date, nullable=False)
     start_time: Mapped[time] = mapped_column(Time, nullable=False)
     end_time: Mapped[time] = mapped_column(Time, nullable=False)
@@ -31,7 +28,6 @@ class Slot(Base):
         Index("ix_slot_room_active", "room_id", "is_active"),
     )
 
-    slot_template = relationship('SlotTemplate', back_populates='slots')
     room = relationship('Room', back_populates='slot')
     bookings = relationship('Booking', back_populates='slot', cascade='all, delete-orphan')
     

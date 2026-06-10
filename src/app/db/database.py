@@ -14,4 +14,8 @@ async def get_async_session():
     async with async_database_session_maker() as session:
         yield session
 
+async def init_db():
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+
 Base = declarative_base()

@@ -1,6 +1,6 @@
 from typing import Optional
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RoomBase(BaseModel):
@@ -14,7 +14,8 @@ class RoomCreate(RoomBase):
 
 class RoomUpdate(BaseModel):
     name: Optional[str] = Field(None)
-    capacity: Optional[str] = Field(None)
+    capacity: Optional[int] = Field(None)
 
 class RoomResponce(RoomBase):
     id: UUID
+    model_config = ConfigDict(from_attributes=True)

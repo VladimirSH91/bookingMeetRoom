@@ -9,7 +9,7 @@ from alembic import context
 from db import Base
 from config import settings
 
-from models import Room, Booking, Slot, SlotTemplate, User
+from models import Room, Booking, Slot, User
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config

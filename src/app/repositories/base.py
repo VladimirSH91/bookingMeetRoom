@@ -1,6 +1,8 @@
 from typing import Optional
 from abc import ABC
 
+from models import Room
+from schemes.room import RoomCreate
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
@@ -38,4 +40,3 @@ class BaseRepository(ABC):
         query = select(self.model).filter(self.model.id == id)
         result = await self.db_session.execute(query)
         return result.scalars().first()
-    
