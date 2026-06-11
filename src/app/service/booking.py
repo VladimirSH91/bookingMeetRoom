@@ -2,14 +2,14 @@ from uuid import UUID
 from datetime import date
 
 from repositories import BookingRepository, SlotRepository, UserRepository
-from schemes import BookingCreate, BookingResponse
+from schemes import BookingCreate
 
 
 class BookingService:
     def __init__(self, 
                  booking_repository: BookingRepository,
                  slot_repository: SlotRepository,
-                 user_repository: UserRepository):   # ← добавить третий параметр
+                 user_repository: UserRepository):
         self.booking_repository = booking_repository
         self.slot_repository = slot_repository
         self.user_repository = user_repository
@@ -28,13 +28,13 @@ class BookingService:
         result = {}
 
         for booking in bookings:
-            room = bookings.slot.room
+            room = booking.slot.room
             room_name = room.name
 
             booking_data = {
                 'booking_id': booking.id,
                 'user_id': booking.user_id,
-                'user_name': booking.user.name,
+                'user_name': booking.user.username,
                 'booking_date': booking.booking_time,
                 'slot_date': booking.slot.day,
                 'start_name': booking.slot.start_time,
@@ -47,24 +47,19 @@ class BookingService:
         return result
     
     async def book_slot(self, slot_id:UUID, user_id: UUID, booking_time: date):
-        # 1. Проверка существования пользователя
         user = await self.user_repository.get_by_id(user_id)
         if not user:
             return None
-        # 2. Проверка существования слота
         slot = await self.slot_repository.get_by_id(slot_id)
         if not slot:
             return None
-        # 3. Проверка активности слота
         if not slot.is_active:
             return None
 
-        # 4. Проверка, не забронирован ли уже
         bookings_count = await self.booking_repository.count_bookings_for_slot(slot_id)
         if bookings_count > 0:
             return None
 
-        # 5. Создание бронирования через базовый метод create (передаём словарь)
         booking_data = {
             "slot_id": slot_id,
             "user_id": user_id,
@@ -84,3 +79,6 @@ class BookingService:
 
     async def delete_booking(self, booking_id: UUID):
         await self.booking_repository.delete(booking_id)
+
+    async def get_my_booking(self):
+        pass

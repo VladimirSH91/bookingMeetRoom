@@ -1,11 +1,11 @@
 from typing import List, Tuple, Set, Iterable
 from datetime import date, time, timedelta
-import uuid
+from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from models import Slot 
+from models import Slot, Booking
 from schemes import SlotBulkCreate
 from .base import BaseRepository
 
@@ -23,9 +23,9 @@ class SlotRepository(BaseRepository):
 
     async def get_existing_slots_keys(
         self,
-        room_ids: List[uuid.UUID],
+        room_ids: List[UUID],
         days: List[date],
-    ) -> Set[Tuple[uuid.UUID, date, time, time]]:
+    ) -> Set[Tuple[UUID, date, time, time]]:
         stmt = select(
             Slot.room_id, Slot.day, Slot.start_time, Slot.end_time
         ).where(
@@ -38,7 +38,7 @@ class SlotRepository(BaseRepository):
 
     async def create_slots_bulk(
         self,
-        room_ids: List[uuid.UUID],
+        room_ids: List[UUID],
         time_intervals: List[Tuple[time, time]],
         start_date: date,
         end_date: date,
@@ -64,7 +64,7 @@ class SlotRepository(BaseRepository):
                         continue
                     slots_to_create.append(
                         Slot(
-                            id=uuid.uuid4(),
+                            id=UUID,
                             room_id=room_id,
                             day=day,
                             start_time=start_t,

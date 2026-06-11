@@ -2,7 +2,7 @@ from uuid import UUID
 from typing import Optional
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 
 from models import Booking, Slot
 from .base import BaseRepository
@@ -14,10 +14,11 @@ class BookingRepository(BaseRepository):
 
     async def get_all_with_room_and_slot(self):
         stmt = select(Booking).options(
-        joinedload(Booking.slot).joinedload(Slot.room)
-    )
+        joinedload(Booking.slot).joinedload(Slot.room),
+        joinedload(Booking.user)
+)
         result = await self.db_session.execute(stmt)
-        return result.scalars().unique().all()
+        return result.unique().scalars().all()
     
     async def count_bookings_for_slot(self, slot_id: UUID) -> int:
         """Сколько бронирований уже есть на слот (0 или 1)."""

@@ -1,10 +1,9 @@
 from typing import Optional
+from uuid import UUID
 from abc import ABC
 
-from models import Room
-from schemes.room import RoomCreate
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import select, delete
 
 class BaseRepository(ABC):
     def __init__(self, db_session: AsyncSession, model):
@@ -27,8 +26,9 @@ class BaseRepository(ABC):
         return data
 
 
-    async def delete(self, data) -> None:
-        await self.db_session.delete(data)
+    async def delete(self, id: UUID) -> None:
+        stmt = delete(self.model).where(self.model.id == id)
+        await self.db_session.execute(stmt)
         await self.db_session.flush()
 
     async def get_all(self):
