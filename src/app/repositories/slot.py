@@ -1,6 +1,6 @@
 from typing import List, Tuple, Set, Iterable
 from datetime import date, time, timedelta
-from uuid import UUID
+from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -64,7 +64,7 @@ class SlotRepository(BaseRepository):
                         continue
                     slots_to_create.append(
                         Slot(
-                            id=UUID,
+                            id=uuid4(),
                             room_id=room_id,
                             day=day,
                             start_time=start_t,
@@ -84,7 +84,7 @@ class SlotRepository(BaseRepository):
         is_active: bool = True
     ) -> int:
         """Удобный метод, использующий стандартные интервалы и все комнаты."""
-        intervals = [(time(9,0), time(11,0)), (time(13,0), time(16,0))]
+        intervals = [(time(9, 0), time(11, 0)), (time(13, 0), time(16, 0))]
         bulk = SlotBulkCreate(
             room_ids=[],   # пустой → все комнаты
             time_intervals=intervals,
@@ -106,6 +106,13 @@ class SlotRepository(BaseRepository):
             selectinload(self.model.room),
             selectinload(self.model.bookings).selectinload(Booking.user)
         ).order_by(self.model.day, self.model.start_time)
-        
+
+        result = await self.db_session.execute(stmt)
+        return result.scalars().all()
+
+
+    async def get_by_day_with_room(self, day: date):
+        """Возвращает все слоты на указанную дату с подгрузкой комнаты."""
+        stmt = select(Slot).where(Slot.day == day).options(selectinload(Slot.room))
         result = await self.db_session.execute(stmt)
         return result.scalars().all()

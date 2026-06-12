@@ -1,3 +1,5 @@
+from datetime import date
+from unittest import result
 from uuid import UUID
 from typing import Optional
 from sqlalchemy import select, func
@@ -33,4 +35,31 @@ class BookingRepository(BaseRepository):
         )
         result = await self.db_session.execute(stmt)
         return result.scalar_one_or_none()
+    
+    async def get_by_day_with_room(self, day: date):
+
+        stmt = select(Slot).where(Slot.day == day).options(selectinload(Slot.room))
+        result = await self.db_session.execute(stmt)
+        return result.scalars().all()
+    
+    async def get_by_slot_id(self, slot_id: UUID):
+
+        result = await self.db_session.execute(
+            select(Booking).where(Booking.slot_id == slot_id)
+        )
+        return result.scalar_one_or_none()
+    
+    async def get_by_user_id(self, user_id: UUID):
+        result = await self.db_session.execute(
+            select(Booking).where(Booking.user_id == user_id)
+        )
+        return result.scalars().all()
+    
+    async def get_by_user_id_with_room_and_slot(self, user_id: UUID):
+        stmt = select(Booking).where(Booking.user_id == user_id).options(
+            joinedload(Booking.slot).joinedload(Slot.room),
+            joinedload(Booking.user)
+        )
+        result = await self.db_session.execute(stmt)
+        return result.unique().scalars().all()
     

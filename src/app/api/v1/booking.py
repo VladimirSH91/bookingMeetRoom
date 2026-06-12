@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Depends, status
+from fastapi import APIRouter, HTTPException, Depends
 from fastapi.security import OAuth2PasswordBearer
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,9 +21,22 @@ async def get_all(current_user = Depends(oauth2_scheme),
     booking_repo = BookingRepository(db_session=db_session)
     user_repo = UserRepository(db_session=db_session)
     slot_repo = SlotRepository(db_session=db_session)
-    booking_service = BookingService(booking_repository=booking_repo, slot_repository=slot_repo, user_repository=user_repo)
-    booking = await booking_repo.get_all()
-    print(booking)
+    booking_service = BookingService(
+        booking_repository=booking_repo,
+        slot_repository=slot_repo,
+        user_repository=user_repo
+    )
+    
+    user_service = UserService(user_repo)
+    user = await user_service.get_current_user(current_user)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token or user not found")
+    
+    if user.role == UserRole.ADMIN:
+        booking = await booking_repo.get_all()
+    else:
+        booking = await booking_repo.get_by_user_id(user.id)
+    
     return booking
 
 
@@ -33,10 +46,22 @@ async def get_all_with_room_and_slot(current_user = Depends(oauth2_scheme),
     booking_repo = BookingRepository(db_session=db_session)
     user_repo = UserRepository(db_session=db_session)
     slot_repo = SlotRepository(db_session=db_session)
-    booking_service = BookingService(booking_repository=booking_repo, 
-                                     slot_repository=slot_repo, 
-                                     user_repository=user_repo)
-    result = await booking_service.get_all_with_room_and_slot()
+    booking_service = BookingService(
+        booking_repository=booking_repo,
+        slot_repository=slot_repo,
+        user_repository=user_repo
+    )
+    
+    user_service = UserService(user_repo)
+    user = await user_service.get_current_user(current_user)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token or user not found")
+    
+    if user.role == UserRole.ADMIN:
+        result = await booking_service.get_all_with_room_and_slot()
+    else:
+        result = await booking_service.get_my_bookings_with_room_and_slot(user.id)
+    
     return result
 
 
@@ -71,7 +96,7 @@ async def delete_booking(booking_id: UUID,
         slot_repo = SlotRepository(db_session)
         user_repo = UserRepository(db_session)
         service = BookingService(booking_repo, slot_repo, user_repo)
-        booking = await service.get_booking_by_id(booking_id=booking_id)
+        booking = await service.get_booking_by_id(booking_id)
         if booking is None:
             raise HTTPException()
     
@@ -87,17 +112,20 @@ async def delete_booking(booking_id: UUID,
         await service.delete_booking(booking_id=booking_id)
 
 
-async def get_room_availability():
-    pass
-
-
-async def get_my_booking(current_user = Depends(oauth2_scheme),
-                         db_session: AsyncSession = Depends(get_async_session)):
+@booking_router.get('/my-bookings')
+async def get_my_booking(
+    current_user=Depends(oauth2_scheme),
+    db_session: AsyncSession=Depends(get_async_session)
+):
     booking_repo = BookingRepository(db_session=db_session)
     slot_repo = SlotRepository(db_session)
     user_repo = UserRepository(db_session)
     service = BookingService(booking_repo, slot_repo, user_repo)
-    #booking = await service.get_booking_by_id(booking_id=id)
 
     user_service = UserService(user_repo)
     user = await user_service.get_current_user(current_user)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid token or user not found")
+    
+    result = await service.get_my_bookings_with_room_and_slot(user.id)
+    return result

@@ -1,7 +1,7 @@
 from typing import Optional, List
 from datetime import date, time
 from uuid import UUID
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class SlotBase(BaseModel):
@@ -35,3 +35,13 @@ class SlotBulkCreate(BaseModel):
     end_date: date
     is_active: bool = True
     skip_existing: bool = True
+
+class SlotAvailabilityResponse(BaseModel):
+    slot_id: UUID
+    start_time: time
+    end_time: time
+    is_booked: bool
+    booked_by_user_id: Optional[UUID] = None
+
+    model_config = ConfigDict(from_attributes=True)
+    

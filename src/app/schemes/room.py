@@ -1,6 +1,8 @@
-from typing import Optional
+from typing import Optional, List
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field
+
+from .slot import SlotAvailabilityResponse
 
 
 class RoomBase(BaseModel):
@@ -18,4 +20,12 @@ class RoomUpdate(BaseModel):
 
 class RoomResponce(RoomBase):
     id: UUID
+    model_config = ConfigDict(from_attributes=True)
+
+class RoomAvailabilityResponse(BaseModel):
+    room_id: UUID
+    room_name: str
+    capacity: int
+    slots: List[SlotAvailabilityResponse]
+
     model_config = ConfigDict(from_attributes=True)
