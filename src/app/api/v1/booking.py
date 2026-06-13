@@ -115,8 +115,7 @@ async def delete_booking(booking_id: UUID,
 @booking_router.get('/my-bookings')
 async def get_my_booking(
     current_user=Depends(oauth2_scheme),
-    db_session: AsyncSession=Depends(get_async_session)
-):
+    db_session: AsyncSession=Depends(get_async_session)):
     booking_repo = BookingRepository(db_session=db_session)
     slot_repo = SlotRepository(db_session)
     user_repo = UserRepository(db_session)

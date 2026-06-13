@@ -1,7 +1,7 @@
 from typing import Dict, List
 from datetime import date, time
 from repositories import SlotRepository, RoomRepository
-from schemes import SlotCreate, SlotUpdate, SlotResponce, SlotBulkCreate
+from schemes import SlotBulkCreate
 
 
 class SlotService:
@@ -12,7 +12,6 @@ class SlotService:
         self.room_repository = room_repository
 
     async def create_slots_bulk(self, data: SlotBulkCreate) -> int:
-        """Создаёт слоты по переданным параметрам (транзакция снаружи)."""
         room_ids = data.room_ids
         if not room_ids:
             room_ids = await self.room_repository.get_all_ids()
@@ -29,7 +28,6 @@ class SlotService:
         )
 
     async def create_default_slots(self, start_date: date, end_date: date, is_active: bool = True) -> int:
-        """Стандартные интервалы для всех комнат."""
         intervals = [(time(9, 0), time(11, 0)), (time(13, 0), time(16, 0))]
         bulk = SlotBulkCreate(
             room_ids=[],
@@ -42,23 +40,18 @@ class SlotService:
         return await self.create_slots_bulk(bulk)
 
     async def get_slots_with_booking_info(self) -> Dict[str, List[dict]]:
-        """
-        Возвращает словарь: ключ - название комнаты, значение - список слотов.
-        Каждый слот содержит информацию о бронированиях (если есть).
-        """
         slots = await self.slot_repo.get_all_slots_with_bookings()
         
         result = {}
         for slot in slots:
             room_name = slot.room.name
             
-            # Список бронирований для данного слота
             bookings_info = []
             for booking in slot.bookings:
                 bookings_info.append({
                     'booking_id': str(booking.id),
                     'user_id': str(booking.user_id),
-                    'user_name': booking.user.username,  # предполагаем поле username
+                    'user_name': booking.user.username,
                     'booking_date': booking.booking_time.isoformat(),
                 })
             
@@ -68,24 +61,10 @@ class SlotService:
                 'start_time': slot.start_time.isoformat(),
                 'end_time': slot.end_time.isoformat(),
                 'is_active': slot.is_active,
-                'bookings': bookings_info,   # может быть пустым списком
-                'is_free': len(bookings_info) == 0   # удобный флаг
+                'bookings': bookings_info,
             }
             
             result.setdefault(room_name, []).append(slot_info)
         
         return result
-
-    async def create_slot():
-        pass
-
-    async def update_slot(self):
-        pass
-
-    async def get_slot_in_room(self):
-        pass
-
-    async def update_slot():
-        pass
-
     

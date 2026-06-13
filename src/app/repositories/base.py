@@ -26,7 +26,7 @@ class BaseRepository(ABC):
         return data
 
 
-    async def delete(self, id: UUID) -> None:
+    async def delete(self) -> None:
         stmt = delete(self.model).where(self.model.id == id)
         await self.db_session.execute(stmt)
         await self.db_session.flush()
@@ -36,7 +36,7 @@ class BaseRepository(ABC):
         result = await self.db_session.execute(stmt)
         return result.scalars().all()
     
-    async def get_by_id(self, id: int):
+    async def get_by_id(self, id):
         query = select(self.model).filter(self.model.id == id)
         result = await self.db_session.execute(query)
         return result.scalars().first()

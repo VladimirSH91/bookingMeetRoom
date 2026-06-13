@@ -95,15 +95,6 @@ class BookingService:
         booking = await self.booking_repository.create(booking_data)
         return booking
 
-
-    async def get_booking_by_id(self, booking_id: UUID):
-        booking = await self.booking_repository.get_by_id(booking_id)
-        return booking
-
-    async def update_booking(self, booking_id: UUID, booking_data: BookingCreate):
-        booking = await self.booking_repository.update(booking_id, booking_data)
-        return booking
-
     async def delete_booking(self, booking_id: UUID):
         await self.booking_repository.delete(booking_id)
 
@@ -132,8 +123,7 @@ class BookingService:
                 start_time=slot.start_time,
                 end_time=slot.end_time,
                 is_booked=is_booked,
-                booked_by_user_id=booked_by_user_id
-            )
+                booked_by_user_id=booked_by_user_id)
             rooms_dict[rid]["slots"].append(slot_avail)
 
         result = [
@@ -141,8 +131,7 @@ class BookingService:
                 room_id=rid,
                 room_name=data["room_name"],
                 capacity=data["capacity"],
-                slots=data["slots"]
-            )
+                slots=data["slots"])
             for rid, data in rooms_dict.items()
         ]
         return result

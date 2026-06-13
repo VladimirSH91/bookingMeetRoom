@@ -18,8 +18,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/login/")
 async def get_room_availability(
     target_date: date = Query(..., description="Дата в формате YYYY-MM-DD"),
     current_user=Depends(oauth2_scheme),
-    db_session: AsyncSession=Depends(get_async_session)
-):
+    db_session: AsyncSession=Depends(get_async_session)):
     booking_repo = BookingRepository(db_session)
     slot_repo = SlotRepository(db_session)
     user_repo = UserRepository(db_session)
