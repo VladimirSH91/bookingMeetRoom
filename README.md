@@ -8,42 +8,39 @@
 
 ## Примеры работы сервиса
 
-![image1][/images/image1.png]
-![image2][/images/image2.png]
-![image3][/images/image3.png]
-![image4][/images/image4.png]
+![image1](images/image1.png)
+![image2](images/image2.png)
+![image3](images/image3.png)
+![image4](images/image4.png)
 
 
 Создание пользователя и админа. На реальном проекте создавать администратора просто так нельзя, потому что ставит данные под угрозу. В данном случае эндпоинт создан для упрощения работы и не предусмотрен ТЗ
 
-[image5]: /images/image5.png
+![image5](images/image5.png)
 
 С помощью get_all_user проверяем что пользователи добавлены. Эндпоинт не предусмотрен ТЗ, но нужен для проверки работы прошлого
 
 
-[image6]: /images/image6.png
-[image7]: /images/image7.png
-
+![image6](images/image6.png)
+![image7](images/image7.png)
 
 Проверяем авторизацию новыйх пользователей, нужна для изоляции данный. Админ может смотреть все бронирования, работник - только свои
 
-[image8]: /images/image8.png
-[image9]: /images/image9.png
-[image10]: /images/image10.png
+![image8](images/image8.png)
+![image9](images/image9.png)
+![image10](images/image10.png)
 
 Проверяем какие комнаты и слоты есть в системе (сгенерировано автоматически, одна была создана в ручную) и создаём бронирование
 
-[image11]: /images/image11.png
-[image12]: /images/image12.png
-
+![image11](images/image11.png)
+![image12](images/image12.png)
 
 проверяем что доступен только свой слот для пользователя и все для админа
 get_my_booking даёт только свои слоты, get_all_with_room_and_slot позволяет админу посмотреть все со слотами и комнатами
 
 
-[image13]: /images/image13.png
-[image14]: /images/image14.png
-
+![image13](images/image13.png)
+![image14](images/image14.png)
 
 удаляем одно из бронирований и проверяем что удалилось
 
