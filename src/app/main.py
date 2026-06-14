@@ -4,10 +4,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 from sqlalchemy.ext.asyncio import AsyncSession
-from fastapi import Depends
 
 from api.v1.routes import router
-from db.database import get_async_session, init_db, async_database_session_maker
+from db.database import init_db, async_database_session_maker
 from service import RoomService, SlotService
 from repositories import RoomRepository, SlotRepository
 
@@ -21,18 +20,14 @@ async def lifespan(app: FastAPI):
             slot_repo = SlotRepository(session)
 
             room_service = RoomService(room_repo)
-            existing_rooms = await room_repo.get_all()  # или room_repo.count()
+            existing_rooms = await room_repo.get_all()
             if not existing_rooms:
                 rooms = await room_service.generate_default_rooms()
-                print(f"[Init] Комнат создано: {len(rooms)}")
-            else:
-                print(f"[Init] Комнаты уже существуют (найдено {len(existing_rooms)}), пропускаем создание")
 
             slot_service = SlotService(slot_repo, room_repo)
             start_date = date.today()
             end_date = start_date + timedelta(days=30)
             created = await slot_service.create_default_slots(start_date, end_date)
-            print(f"[Init] Слотов создано: {created}")
     yield
     
 app = FastAPI(

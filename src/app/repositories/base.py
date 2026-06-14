@@ -26,7 +26,7 @@ class BaseRepository(ABC):
         return data
 
 
-    async def delete(self) -> None:
+    async def delete(self, id):
         stmt = delete(self.model).where(self.model.id == id)
         await self.db_session.execute(stmt)
         await self.db_session.flush()

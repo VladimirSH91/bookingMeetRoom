@@ -40,7 +40,7 @@ class SlotService:
         return await self.create_slots_bulk(bulk)
 
     async def get_slots_with_booking_info(self) -> Dict[str, List[dict]]:
-        slots = await self.slot_repo.get_all_slots_with_bookings()
+        slots = await self.slot_repository.get_all_slots_with_bookings()
         
         result = {}
         for slot in slots:

@@ -27,6 +27,10 @@ class BookingService:
         booking = await self.booking_repository.get_all()
         return booking
     
+    async def get_booking_by_id(self, booking_id: UUID):
+        booking = await self.booking_repository.get_by_id(booking_id)
+        return booking
+
     async def get_all_with_room_and_slot(self):
         bookings = await self.booking_repository.get_all_with_room_and_slot()
         result = {}

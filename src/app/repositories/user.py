@@ -11,6 +11,6 @@ class UserRepository(BaseRepository):
     async def get_by_username(self, username: str):
         query = select(User).where(User.username == username)
         result = await self.db_session.execute(query)
-        user = result.scalar_one_or_none()
+        user = result.scalars().first()
         return user
     
